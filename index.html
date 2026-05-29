@@ -1,0 +1,717 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ruleta de Clase - Gamificación</title>
+    <!-- Importamos fuentes similares a las de la imagen -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Poppins:wght@400;600;800&display=swap" rel="stylesheet">
+    
+    <!-- Cargamos Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        'display': ['"Bebas Neue"', 'sans-serif'], // Para títulos grandes
+                        'body': ['Poppins', 'sans-serif'],       // Para textos normales
+                    },
+                    colors: {
+                        'retro-blue': '#0b3cdb',
+                        'retro-pink': '#ff4c8b',
+                        'retro-yellow': '#ffc107',
+                        'retro-green': '#00c853',
+                        'retro-lightblue': '#4fc3f7',
+                    },
+                    boxShadow: {
+                        'brutal': '8px 8px 0px 0px rgba(0,0,0,1)',
+                        'brutal-sm': '4px 4px 0px 0px rgba(0,0,0,1)',
+                        'brutal-lg': '12px 12px 0px 0px rgba(0,0,0,1)',
+                    },
+                    animation: {
+                        'fade-in': 'fadeIn 0.5s ease-out',
+                        'slide-up': 'slideUp 0.5s ease-out forwards',
+                        'pulse-slow': 'pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'bounce-brutal': 'bounceBrutal 1s infinite'
+                    },
+                    keyframes: {
+                        fadeIn: {
+                            '0%': { opacity: '0' },
+                            '100%': { opacity: '1' },
+                        },
+                        slideUp: {
+                            '0%': { opacity: '0', transform: 'translateY(20px)' },
+                            '100%': { opacity: '1', transform: 'translateY(0)' },
+                        },
+                        bounceBrutal: {
+                            '0%, 100%': { transform: 'translateY(-10px)' },
+                            '50%': { transform: 'translateY(0)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Estilos base y cuadrícula de fondo inspirada en la imagen */
+        body { 
+            margin: 0; 
+            overflow: hidden; 
+        }
+        
+        .bg-grid {
+            background-color: #0b3cdb;
+            background-image: 
+                linear-gradient(rgba(255, 255, 255, 0.3) 2px, transparent 2px),
+                linear-gradient(90deg, rgba(255, 255, 255, 0.3) 2px, transparent 2px);
+            background-size: 50px 50px;
+        }
+
+        .bg-grid-red {
+            background-color: #ef4444;
+            background-image: 
+                linear-gradient(rgba(255, 255, 255, 0.3) 2px, transparent 2px),
+                linear-gradient(90deg, rgba(255, 255, 255, 0.3) 2px, transparent 2px);
+            background-size: 50px 50px;
+        }
+
+        .bg-grid-green {
+            background-color: #10b981;
+            background-image: 
+                linear-gradient(rgba(255, 255, 255, 0.3) 2px, transparent 2px),
+                linear-gradient(90deg, rgba(255, 255, 255, 0.3) 2px, transparent 2px);
+            background-size: 50px 50px;
+        }
+
+        .text-shadow-brutal {
+            text-shadow: 4px 4px 0px #000;
+        }
+        .text-shadow-brutal-lg {
+            text-shadow: 8px 8px 0px #000;
+        }
+
+        .hidden { display: none !important; }
+    </style>
+</head>
+<body class="bg-grid font-body text-black h-screen flex flex-col transition-colors duration-500">
+
+    <!-- DECORACIONES DE FONDO (Simulando la imagen) -->
+    <div class="fixed top-10 left-10 w-16 h-16 bg-retro-green rounded-full border-4 border-black shadow-brutal hidden md:block z-0"></div>
+    <div class="fixed bottom-10 right-20 w-20 h-20 bg-retro-lightblue rounded-full border-4 border-black shadow-brutal hidden md:block z-0"></div>
+    
+    <!-- Estrella SVG -->
+    <svg class="fixed top-5 right-10 w-24 h-24 hidden md:block z-0" viewBox="0 0 24 24" fill="#ffc107" stroke="black" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+        <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+    </svg>
+    <!-- Ondas SVG -->
+    <svg class="fixed top-1/3 left-5 w-32 h-10 hidden md:block z-0" viewBox="0 0 100 20" fill="none" stroke="#4fc3f7" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M 0 10 Q 12.5 0, 25 10 T 50 10 T 75 10 T 100 10"></path>
+    </svg>
+    <svg class="fixed bottom-1/4 right-5 w-40 h-10 hidden md:block z-0" viewBox="0 0 100 20" fill="none" stroke="#ff4c8b" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M 0 10 Q 12.5 20, 25 10 T 50 10 T 75 10 T 100 10"></path>
+    </svg>
+
+    <!-- HEADER -->
+    <header class="p-4 flex justify-between items-center bg-white border-b-4 border-black shadow-brutal z-50 relative">
+        <div class="flex items-center gap-3">
+            <div class="w-10 h-10 bg-retro-yellow border-2 border-black rounded-full flex items-center justify-center font-display font-bold text-2xl shadow-brutal-sm">
+                R
+            </div>
+            <h1 class="text-3xl font-display tracking-widest mt-1">
+                RULETA DE CLASE
+            </h1>
+        </div>
+        <div class="flex gap-4">
+            <button id="btn-toggle-sound" class="text-black hover:text-retro-pink transition transform hover:scale-110 active:scale-95" title="Activar/Desactivar Sonido">
+                <!-- Icono de Volumen (SVG) -->
+                <svg id="icon-volume-on" xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path><path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path></svg>
+                <svg id="icon-volume-off" class="hidden" xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><line x1="23" y1="9" x2="17" y2="15"></line><line x1="17" y1="9" x2="23" y2="15"></line></svg>
+            </button>
+            <button id="btn-go-config" class="text-black hover:text-retro-blue transition transform hover:scale-110 active:scale-95 hidden" title="Configuración">
+                <!-- Icono de Configuración (SVG) -->
+                <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+            </button>
+        </div>
+    </header>
+
+    <main class="flex-grow flex flex-col items-center justify-center p-4 relative overflow-hidden z-10">
+        
+        <!-- PANTALLA 1: CONFIGURACIÓN -->
+        <div id="screen-config" class="w-full max-w-2xl bg-white p-6 md:p-8 border-4 border-black shadow-brutal-lg animate-fade-in flex flex-col max-h-[85vh] overflow-y-auto">
+            <h2 class="text-5xl font-display mb-6 text-center tracking-wide">CONFIGURACIÓN</h2>
+            
+            <!-- Configuración de Tiempo -->
+            <div class="mb-6 p-4 bg-[#f8f9fa] border-4 border-black shadow-brutal-sm">
+                <label class="block text-black mb-3 text-2xl font-display tracking-wider text-center">
+                    TIEMPO DE EXPOSICIÓN
+                </label>
+                <div class="flex items-center gap-4 justify-center">
+                    <div class="flex flex-col items-center">
+                        <input type="number" id="input-mins" min="0" max="60" value="3" class="w-20 text-center bg-white border-4 border-black font-display text-4xl p-2 shadow-[2px_2px_0px_0px_#000] focus:outline-none focus:bg-yellow-50 focus:translate-y-1 focus:shadow-none transition-all">
+                        <span class="text-sm font-bold mt-1 uppercase">Minutos</span>
+                    </div>
+                    <span class="text-4xl font-display font-bold pb-6">:</span>
+                    <div class="flex flex-col items-center">
+                        <input type="number" id="input-secs" min="0" max="59" value="0" class="w-20 text-center bg-white border-4 border-black font-display text-4xl p-2 shadow-[2px_2px_0px_0px_#000] focus:outline-none focus:bg-yellow-50 focus:translate-y-1 focus:shadow-none transition-all">
+                        <span class="text-sm font-bold mt-1 uppercase">Segundos</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Configuración de Grupos -->
+            <div class="mb-4 flex flex-col flex-grow">
+                <label class="block text-black mb-2 text-2xl font-display tracking-wider">
+                    LISTA DE GRUPOS
+                </label>
+                <textarea id="input-groups" placeholder="Ejemplo:&#10;Los Invencibles&#10;Equipo A&#10;Grupo 3..." class="w-full h-40 md:h-48 bg-[#f8f9fa] border-4 border-black p-4 text-lg font-bold shadow-[inset_4px_4px_0px_0px_rgba(0,0,0,0.1)] focus:outline-none focus:bg-yellow-50 resize-y"></textarea>
+            </div>
+            
+            <div class="flex flex-col sm:flex-row gap-4 mt-4 flex-shrink-0">
+                <button id="btn-clear" class="flex-1 flex items-center justify-center gap-2 py-3 px-6 bg-white border-4 border-black shadow-brutal-sm hover:translate-y-1 hover:shadow-[2px_2px_0px_0px_#000] active:translate-y-2 active:shadow-none transition-all font-display text-2xl tracking-wider">
+                    BORRAR
+                </button>
+                <button id="btn-save-start" class="flex-[2] flex items-center justify-center gap-2 py-3 px-6 bg-retro-pink text-white border-4 border-black shadow-brutal-sm hover:translate-y-1 hover:shadow-[2px_2px_0px_0px_#000] active:translate-y-2 active:shadow-none transition-all font-display text-2xl tracking-widest disabled:opacity-50 disabled:cursor-not-allowed">
+                    ¡GENERAR RULETA!
+                </button>
+            </div>
+        </div>
+
+        <!-- PANTALLA 2: RULETA -->
+        <div id="screen-roulette" class="hidden flex-col items-center w-full animate-fade-in relative z-10">
+            <div class="relative mb-8 bg-white border-8 border-black rounded-full shadow-brutal-lg p-2">
+                <canvas id="wheel-canvas" width="500" height="500" class="max-w-[85vw] max-h-[45vh] w-auto h-auto cursor-pointer rounded-full"></canvas>
+                <!-- Triángulo Selector Fijo (Derecha) -->
+                <div class="absolute right-[-15px] top-1/2 -translate-y-1/2 w-0 h-0 border-t-[20px] border-t-transparent border-r-[30px] border-r-black border-b-[20px] border-b-transparent z-20 filter drop-shadow-[4px_4px_0px_rgba(0,0,0,1)]"></div>
+                <!-- Círculo interior para el triángulo -->
+                <div class="absolute right-[-10px] top-1/2 -translate-y-1/2 w-0 h-0 border-t-[14px] border-t-transparent border-r-[22px] border-r-retro-yellow border-b-[14px] border-b-transparent z-30"></div>
+            </div>
+
+            <!-- Botón Girar -->
+            <button id="btn-spin" class="py-4 px-16 bg-retro-yellow border-4 border-black shadow-brutal-lg hover:translate-y-1 hover:shadow-brutal active:translate-y-2 active:shadow-[2px_2px_0_0_#000] transition-all font-display text-4xl tracking-widest uppercase">
+                GIRAR RULETA
+            </button>
+
+            <!-- Popup Ganador -->
+            <div id="winner-popup" class="hidden flex-col items-center gap-6 animate-slide-up bg-white p-8 border-4 border-black shadow-brutal-lg w-full max-w-xl mt-4 absolute bottom-5 md:bottom-20 z-50">
+                <div class="text-center w-full">
+                    <span class="text-black font-display text-2xl tracking-widest bg-retro-yellow px-4 border-2 border-black inline-block mb-4 shadow-[2px_2px_0_0_#000]">¡GRUPO ELEGIDO!</span>
+                    <h2 id="winner-name" class="text-5xl md:text-6xl font-display text-retro-pink tracking-wide text-shadow-brutal truncate w-full">
+                        Nombre
+                    </h2>
+                </div>
+                
+                <div class="flex gap-4 w-full mt-4">
+                    <button id="btn-spin-again" class="flex-1 flex flex-col items-center justify-center p-3 bg-white border-4 border-black shadow-brutal-sm hover:translate-y-1 hover:shadow-[2px_2px_0_0_#000] active:translate-y-2 active:shadow-none transition-all font-display text-2xl">
+                        REPETIR GIRO
+                    </button>
+                    <button id="btn-go-timer" class="flex-[2] flex items-center justify-center gap-2 p-3 bg-retro-green text-white border-4 border-black shadow-brutal-sm hover:translate-y-1 hover:shadow-[2px_2px_0_0_#000] active:translate-y-2 active:shadow-none transition-all font-display text-3xl tracking-widest">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="currentColor" stroke="black" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="mb-1"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+                        ¡A JUGAR!
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- PANTALLA 3: CRONÓMETRO -->
+        <!-- Overlay absoluto para tapar el grid si es necesario, o lo usamos directamente cambiando el bg del body -->
+        <div id="screen-timer" class="hidden absolute inset-0 flex-col items-center justify-center z-40 transition-colors duration-300">
+            
+            <div class="absolute top-16 text-center w-full px-4">
+                <h3 class="text-3xl font-display text-black bg-retro-yellow inline-block px-4 border-4 border-black shadow-brutal-sm mb-4">TURNO DE</h3>
+                <h1 id="timer-group-name" class="text-6xl md:text-8xl font-display text-white text-shadow-brutal-lg truncate px-4">GRUPO</h1>
+            </div>
+
+            <div class="relative z-10 my-12 bg-white border-8 border-black shadow-brutal-lg px-12 py-4 transform -rotate-2">
+                <div id="timer-display" class="text-[20vw] leading-none font-display tracking-widest text-black">
+                    3:00
+                </div>
+            </div>
+
+            <!-- Efectos visuales últimos 10s -->
+            <div id="timer-warning-bg" class="hidden absolute top-1/2 left-0 right-0 -translate-y-1/2 text-center pointer-events-none opacity-30 z-0">
+                <span class="text-7xl md:text-9xl font-display text-black uppercase">¡APLAUSOS!</span>
+            </div>
+            <div id="timer-warning-msg" class="hidden mb-12 bg-retro-yellow text-black border-4 border-black px-8 py-3 font-display text-4xl animate-bounce-brutal shadow-brutal z-20">
+                📢 ¡ID PREPARANDO LOS APLAUSOS!
+            </div>
+
+            <!-- Controles Cronómetro -->
+            <div id="timer-controls" class="flex gap-6 z-20 items-center mt-8">
+                <button id="btn-timer-reset" class="w-16 h-16 bg-white border-4 border-black shadow-brutal-sm hover:translate-y-1 hover:shadow-[2px_2px_0_0_#000] active:translate-y-2 active:shadow-none flex items-center justify-center transition-all" title="Reiniciar">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="black" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"></polyline><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path></svg>
+                </button>
+                
+                <button id="btn-timer-playpause" class="w-28 h-28 bg-retro-green border-4 border-black shadow-brutal hover:translate-y-1 hover:shadow-brutal-sm active:translate-y-2 active:shadow-none rounded-full flex items-center justify-center transition-all" title="Iniciar">
+                    <svg id="icon-play" xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="currentColor" stroke="black" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="ml-2 text-white"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+                    <svg id="icon-pause" class="hidden text-white" xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="currentColor" stroke="black" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="4" width="4" height="16"></rect><rect x="14" y="4" width="4" height="16"></rect></svg>
+                </button>
+
+                <button id="btn-timer-stop" class="w-16 h-16 bg-retro-pink border-4 border-black shadow-brutal-sm hover:translate-y-1 hover:shadow-[2px_2px_0_0_#000] active:translate-y-2 active:shadow-none flex items-center justify-center transition-all" title="Terminar antes de tiempo">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor" stroke="black" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect></svg>
+                </button>
+            </div>
+
+            <!-- Pantalla Fin de Tiempo -->
+            <div id="timer-finished" class="hidden z-20 text-center animate-slide-up flex-col items-center mt-12">
+                <h2 class="text-6xl font-display text-white text-shadow-brutal mb-8">¡TIEMPO TERMINADO! 👏</h2>
+                <button id="btn-timer-continue" class="flex items-center gap-4 px-8 py-4 bg-retro-yellow border-4 border-black shadow-brutal hover:translate-y-1 hover:shadow-brutal-sm active:translate-y-2 active:shadow-none transition-all font-display text-3xl">
+                    CONTINUAR Y ELIMINAR 
+                    <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="black" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+                </button>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- Footer info -->
+    <footer class="p-2 text-center border-t-4 border-black bg-white font-bold tracking-widest z-50 relative">
+        <span id="footer-count">0</span> GRUPOS RESTANTES
+    </footer>
+
+    <!-- LÓGICA JAVASCRIPT -->
+    <script>
+        // --- ESTADOS Y VARIABLES GLOBALES ---
+        let groups = [];
+        let configuredSeconds = 180; 
+        let currentScreen = 'config';
+        let soundEnabled = true;
+        let selectedGroup = null;
+
+        let currentRotation = 0;
+        let isSpinning = false;
+        // Colores vibrantes para la ruleta
+        const WHEEL_COLORS = ['#ff4c8b', '#ffc107', '#00c853', '#4fc3f7', '#0b3cdb', '#9D4EDD', '#FF9F1C', '#118AB2'];
+
+        let timerInterval = null;
+        let timeLeft = 0;
+        let isTimerRunning = false;
+
+        // --- SISTEMA DE AUDIO ---
+        let audioCtx = null;
+        const initAudio = () => {
+            if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+        };
+
+        const playSound = (type) => {
+            if (!soundEnabled) return;
+            initAudio();
+            const osc = audioCtx.createOscillator();
+            const gainNode = audioCtx.createGain();
+            osc.connect(gainNode);
+            gainNode.connect(audioCtx.destination);
+            const now = audioCtx.currentTime;
+
+            if (type === 'tick') {
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(200, now);
+                osc.frequency.exponentialRampToValueAtTime(50, now + 0.1);
+                gainNode.gain.setValueAtTime(0.3, now);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, now + 0.1);
+                osc.start(now);
+                osc.stop(now + 0.1);
+            } else if (type === 'win') {
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(523.25, now);
+                osc.frequency.setValueAtTime(659.25, now + 0.1);
+                osc.frequency.setValueAtTime(783.99, now + 0.2);
+                gainNode.gain.setValueAtTime(0.5, now);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, now + 1.5);
+                osc.start(now);
+                osc.stop(now + 1.5);
+            } else if (type === 'alarm') {
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(440, now);
+                gainNode.gain.setValueAtTime(0.2, now);
+                gainNode.gain.linearRampToValueAtTime(0, now + 0.3);
+                osc.start(now);
+                osc.stop(now + 0.3);
+            }
+        };
+
+        // --- ELEMENTOS DEL DOM ---
+        const ui = {
+            body: document.body,
+            screens: {
+                config: document.getElementById('screen-config'),
+                roulette: document.getElementById('screen-roulette'),
+                timer: document.getElementById('screen-timer')
+            },
+            btnGoConfig: document.getElementById('btn-go-config'),
+            btnToggleSound: document.getElementById('btn-toggle-sound'),
+            iconVolOn: document.getElementById('icon-volume-on'),
+            iconVolOff: document.getElementById('icon-volume-off'),
+            footerCount: document.getElementById('footer-count'),
+            
+            inputGroups: document.getElementById('input-groups'),
+            inputMins: document.getElementById('input-mins'),
+            inputSecs: document.getElementById('input-secs'),
+            btnClear: document.getElementById('btn-clear'),
+            btnSaveStart: document.getElementById('btn-save-start'),
+
+            canvas: document.getElementById('wheel-canvas'),
+            btnSpin: document.getElementById('btn-spin'),
+            winnerPopup: document.getElementById('winner-popup'),
+            winnerName: document.getElementById('winner-name'),
+            btnSpinAgain: document.getElementById('btn-spin-again'),
+            btnGoTimer: document.getElementById('btn-go-timer'),
+
+            timerGroupName: document.getElementById('timer-group-name'),
+            timerDisplay: document.getElementById('timer-display'),
+            timerControls: document.getElementById('timer-controls'),
+            timerFinished: document.getElementById('timer-finished'),
+            timerWarningBg: document.getElementById('timer-warning-bg'),
+            timerWarningMsg: document.getElementById('timer-warning-msg'),
+            btnTimerPlayPause: document.getElementById('btn-timer-playpause'),
+            btnTimerReset: document.getElementById('btn-timer-reset'),
+            btnTimerStop: document.getElementById('btn-timer-stop'),
+            btnTimerContinue: document.getElementById('btn-timer-continue'),
+            iconPlay: document.getElementById('icon-play'),
+            iconPause: document.getElementById('icon-pause'),
+        };
+
+        const ctx = ui.canvas.getContext('2d');
+
+        // --- NAVEGACIÓN Y PERSISTENCIA ---
+        const showScreen = (screenName) => {
+            Object.values(ui.screens).forEach(s => {
+                s.classList.add('hidden');
+                s.classList.remove('flex');
+            });
+            ui.screens[screenName].classList.remove('hidden');
+            ui.screens[screenName].classList.add('flex');
+            
+            ui.btnGoConfig.classList.toggle('hidden', screenName === 'config');
+            currentScreen = screenName;
+
+            // Reiniciar body bg en caso de venir del timer finalizado
+            ui.body.className = "bg-grid font-body text-black h-screen flex flex-col transition-colors duration-500";
+
+            if (screenName === 'roulette') {
+                drawWheel(currentRotation);
+                ui.winnerPopup.classList.add('hidden');
+                ui.winnerPopup.classList.remove('flex');
+                ui.btnSpin.classList.remove('hidden');
+            }
+        };
+
+        const loadData = () => {
+            const savedGroups = localStorage.getItem('ruleta_groups');
+            const savedMins = localStorage.getItem('ruleta_mins');
+            const savedSecs = localStorage.getItem('ruleta_secs');
+
+            if (savedGroups) {
+                groups = JSON.parse(savedGroups);
+                ui.inputGroups.value = groups.join('\n');
+            }
+            if (savedMins !== null) ui.inputMins.value = savedMins;
+            if (savedSecs !== null) ui.inputSecs.value = savedSecs;
+            
+            updateFooter();
+        };
+
+        const saveData = () => {
+            const list = ui.inputGroups.value.split('\n').filter(l => l.trim() !== '');
+            groups = list;
+            localStorage.setItem('ruleta_groups', JSON.stringify(groups));
+            
+            const mins = parseInt(ui.inputMins.value) || 0;
+            const secs = parseInt(ui.inputSecs.value) || 0;
+            configuredSeconds = (mins * 60) + secs;
+            
+            localStorage.setItem('ruleta_mins', mins);
+            localStorage.setItem('ruleta_secs', secs);
+
+            updateFooter();
+        };
+
+        const updateFooter = () => {
+            ui.footerCount.innerText = groups.length;
+        };
+
+        // --- EVENTOS PANTALLA CONFIGURACIÓN ---
+        ui.btnSaveStart.addEventListener('click', () => {
+            initAudio(); 
+            saveData();
+            if (groups.length > 0) {
+                showScreen('roulette');
+            } else {
+                alert("Por favor, añade al menos un grupo.");
+            }
+        });
+
+        ui.btnClear.addEventListener('click', () => {
+            if(confirm("¿Seguro que quieres borrar toda la lista?")) {
+                ui.inputGroups.value = '';
+                groups = [];
+                localStorage.removeItem('ruleta_groups');
+                updateFooter();
+            }
+        });
+
+        ui.inputGroups.addEventListener('input', () => {
+            ui.btnSaveStart.disabled = ui.inputGroups.value.trim() === '';
+        });
+
+        ui.btnGoConfig.addEventListener('click', () => showScreen('config'));
+
+        ui.btnToggleSound.addEventListener('click', () => {
+            soundEnabled = !soundEnabled;
+            ui.iconVolOn.classList.toggle('hidden', !soundEnabled);
+            ui.iconVolOff.classList.toggle('hidden', soundEnabled);
+        });
+
+        // --- LÓGICA DE LA RULETA ---
+        const drawWheel = (rotationDeg) => {
+            if (groups.length === 0) return;
+            const width = ui.canvas.width;
+            const height = ui.canvas.height;
+            const centerX = width / 2;
+            const centerY = height / 2;
+            const radius = width / 2 - 5; // Aprovechamos más el espacio
+
+            ctx.clearRect(0, 0, width, height);
+            
+            const sliceAngle = (2 * Math.PI) / groups.length;
+
+            groups.forEach((group, i) => {
+                const startAngle = i * sliceAngle + (rotationDeg * Math.PI) / 180;
+                const endAngle = (i + 1) * sliceAngle + (rotationDeg * Math.PI) / 180;
+
+                ctx.beginPath();
+                ctx.moveTo(centerX, centerY);
+                ctx.arc(centerX, centerY, radius, startAngle, endAngle);
+                ctx.closePath();
+
+                ctx.fillStyle = WHEEL_COLORS[i % WHEEL_COLORS.length];
+                ctx.fill();
+                
+                // Borde grueso estilo cómic para cada sector
+                ctx.lineWidth = 4;
+                ctx.strokeStyle = "black";
+                ctx.stroke();
+
+                ctx.save();
+                ctx.translate(centerX, centerY);
+                ctx.rotate(startAngle + sliceAngle / 2);
+                ctx.textAlign = "right";
+                // Texto negro o blanco dependiendo del fondo, para simplificar lo hacemos todo con stroke y fill
+                ctx.fillStyle = "#fff";
+                ctx.font = "bold 24px 'Bebas Neue', sans-serif";
+                
+                // Sombra dura del texto
+                ctx.shadowColor = "black";
+                ctx.shadowOffsetX = 2;
+                ctx.shadowOffsetY = 2;
+                ctx.shadowBlur = 0;
+                
+                ctx.fillText(group.substring(0, 18) + (group.length > 18 ? '...' : ''), radius - 30, 8);
+                ctx.restore();
+            });
+
+            // Centro estilo botón
+            ctx.beginPath();
+            ctx.arc(centerX, centerY, 35, 0, 2 * Math.PI);
+            ctx.fillStyle = "white"; 
+            ctx.fill();
+            ctx.lineWidth = 6;
+            ctx.strokeStyle = "black";
+            ctx.stroke();
+            
+            // Círculo interior pequeño
+            ctx.beginPath();
+            ctx.arc(centerX, centerY, 15, 0, 2 * Math.PI);
+            ctx.fillStyle = "#ff4c8b"; 
+            ctx.fill();
+            ctx.lineWidth = 3;
+            ctx.stroke();
+        };
+
+        const spinWheel = () => {
+            if (isSpinning) return;
+            initAudio();
+            isSpinning = true;
+            ui.btnSpin.classList.add('hidden');
+            ui.winnerPopup.classList.add('hidden');
+            ui.winnerPopup.classList.remove('flex');
+
+            const minSpins = 5;
+            const maxSpins = 10;
+            const spinCount = Math.random() * (maxSpins - minSpins) + minSpins;
+            const randomDegrees = Math.random() * 360;
+            const totalDegrees = spinCount * 360 + randomDegrees;
+            
+            const duration = 4000;
+            const startTime = performance.now();
+            const startRotation = currentRotation;
+
+            const animate = (currentTime) => {
+                const elapsed = currentTime - startTime;
+                const progress = Math.min(elapsed / duration, 1);
+                const ease = 1 - Math.pow(1 - progress, 3); // easeOutCubic
+                
+                const newRotation = startRotation + (totalDegrees * ease);
+                currentRotation = newRotation;
+                drawWheel(currentRotation);
+
+                // Sonido de tick
+                if (progress < 1) {
+                    const sliceDeg = 360 / groups.length;
+                    if (Math.floor(newRotation / sliceDeg) !== Math.floor((newRotation - (totalDegrees*ease*0.05)) / sliceDeg)) {
+                        if (Math.random() > progress * 0.5) playSound('tick');
+                    }
+                    requestAnimationFrame(animate);
+                } else {
+                    isSpinning = false;
+                    const normalizedRotation = newRotation % 360;
+                    const sliceAngleDeg = 360 / groups.length;
+                    const index = Math.floor(((360 - normalizedRotation) % 360) / sliceAngleDeg);
+                    
+                    selectedGroup = groups[index];
+                    ui.winnerName.innerText = selectedGroup;
+                    ui.winnerPopup.classList.remove('hidden');
+                    ui.winnerPopup.classList.add('flex');
+                    playSound('win');
+                }
+            };
+            requestAnimationFrame(animate);
+        };
+
+        ui.btnSpin.addEventListener('click', spinWheel);
+        ui.btnSpinAgain.addEventListener('click', spinWheel);
+        ui.canvas.addEventListener('click', () => { if(!isSpinning && ui.winnerPopup.classList.contains('hidden')) spinWheel(); });
+
+        // --- LÓGICA DEL CRONÓMETRO ---
+        ui.btnGoTimer.addEventListener('click', () => {
+            initAudio();
+            ui.timerGroupName.innerText = selectedGroup;
+            resetTimerLogic();
+            showScreen('timer');
+        });
+
+        const formatTime = (seconds) => {
+            const m = Math.floor(seconds / 60);
+            const s = seconds % 60;
+            return `${m}:${s < 10 ? '0' : ''}${s}`;
+        };
+
+        const updateTimerUI = () => {
+            ui.timerDisplay.innerText = formatTime(timeLeft);
+            
+            // Efecto de aviso (últimos 10 segundos)
+            const showWarning = timeLeft <= 10 && timeLeft > 0 && isTimerRunning;
+            
+            if (showWarning) {
+                ui.body.className = "bg-grid-red font-body text-black h-screen flex flex-col transition-colors duration-300";
+                ui.timerWarningBg.classList.remove('hidden');
+                ui.timerWarningMsg.classList.remove('hidden');
+                if (timeLeft % 2 === 0) playSound('alarm');
+            } else {
+                ui.body.className = "bg-grid font-body text-black h-screen flex flex-col transition-colors duration-300";
+                ui.timerWarningBg.classList.add('hidden');
+                ui.timerWarningMsg.classList.add('hidden');
+            }
+
+            if (timeLeft === 0 && isTimerRunning) {
+                finishTimer();
+            }
+        };
+
+        const resetTimerLogic = () => {
+            clearInterval(timerInterval);
+            isTimerRunning = false;
+            timeLeft = configuredSeconds;
+            
+            ui.timerControls.classList.remove('hidden');
+            ui.timerControls.classList.add('flex');
+            ui.timerFinished.classList.add('hidden');
+            ui.timerFinished.classList.remove('flex');
+            
+            ui.body.className = "bg-grid font-body text-black h-screen flex flex-col transition-colors duration-500";
+            
+            ui.btnTimerPlayPause.classList.replace('bg-retro-yellow', 'bg-retro-green');
+            ui.iconPlay.classList.remove('hidden');
+            ui.iconPause.classList.add('hidden');
+
+            updateTimerUI();
+        };
+
+        const toggleTimer = () => {
+            initAudio();
+            if (isTimerRunning) {
+                clearInterval(timerInterval);
+                isTimerRunning = false;
+                ui.btnTimerPlayPause.classList.replace('bg-retro-yellow', 'bg-retro-green');
+                ui.iconPlay.classList.remove('hidden');
+                ui.iconPause.classList.add('hidden');
+            } else {
+                if (timeLeft > 0) {
+                    isTimerRunning = true;
+                    ui.btnTimerPlayPause.classList.replace('bg-retro-green', 'bg-retro-yellow');
+                    ui.iconPlay.classList.add('hidden');
+                    ui.iconPause.classList.remove('hidden');
+                    
+                    timerInterval = setInterval(() => {
+                        timeLeft--;
+                        updateTimerUI();
+                    }, 1000);
+                }
+            }
+        };
+
+        const finishTimer = () => {
+            clearInterval(timerInterval);
+            isTimerRunning = false;
+            timeLeft = 0;
+            updateTimerUI(); // Forzar actualización
+            playSound('win');
+
+            ui.timerControls.classList.add('hidden');
+            ui.timerControls.classList.remove('flex');
+            ui.timerFinished.classList.remove('hidden');
+            ui.timerFinished.classList.add('flex');
+            ui.body.className = "bg-grid-green font-body text-black h-screen flex flex-col transition-colors duration-500";
+        };
+
+        ui.btnTimerPlayPause.addEventListener('click', toggleTimer);
+        ui.btnTimerReset.addEventListener('click', resetTimerLogic);
+        ui.btnTimerStop.addEventListener('click', finishTimer);
+
+        // --- FLUJO DE ELIMINACIÓN ---
+        ui.btnTimerContinue.addEventListener('click', () => {
+            groups = groups.filter(g => g !== selectedGroup);
+            ui.inputGroups.value = groups.join('\n');
+            localStorage.setItem('ruleta_groups', JSON.stringify(groups));
+            updateFooter();
+
+            if (groups.length === 0) {
+                selectedGroup = null;
+                alert("¡Todos los grupos han participado!");
+                showScreen('config');
+            } else if (groups.length === 1) {
+                // Pasar directamente al último grupo sin tener que girar la ruleta
+                selectedGroup = groups[0];
+                showScreen('roulette');
+                ui.btnSpin.classList.add('hidden');
+                ui.winnerName.innerText = selectedGroup;
+                ui.winnerPopup.classList.remove('hidden');
+                ui.winnerPopup.classList.add('flex');
+                playSound('win');
+            } else {
+                selectedGroup = null;
+                showScreen('roulette');
+            }
+        });
+
+        // --- INICIALIZACIÓN ---
+        loadData();
+        if(ui.inputGroups.value.trim() === '') {
+            ui.btnSaveStart.disabled = true;
+        }
+
+    </script>
+</body>
+</html>
