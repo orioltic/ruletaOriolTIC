@@ -1,6 +1,6 @@
 # Ruleta de Clase
 
-Aplicación web de una sola página para sortear grupos o individuos y cronometrar los turnos de exposición, con estética neobrutalista.
+Aplicación web de una sola página para sortear grupos o individuos y cronometrar los turnos de exposición.
 
 ## Uso sin conexión
 
