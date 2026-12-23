@@ -1,0 +1,11 @@
+{
+  "name": "ruleta-de-clase",
+  "private": true,
+  "description": "Ruleta para grupos/individuos y elevator pitch de diferentes tiempos",
+  "scripts": {
+    "build:css": "tailwindcss -i ./src/input.css -o ./css/tailwind.css --minify"
+  },
+  "devDependencies": {
+    "tailwindcss": "3.4.17"
+  }
+}
